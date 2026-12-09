@@ -1,0 +1,84 @@
+.arrow {
+  stroke: var(--toolcraft-custom-viz-line-strong);
+  stroke-width: 2;
+}
+
+/* The angle knob at the arrow's tip: smaller than the position dot. */
+.knob {
+  background: var(--toolcraft-custom-viz-line-strong);
+  border: 2px solid var(--toolcraft-custom-viz-surface);
+  border-radius: 999px;
+  cursor: grab;
+  height: 12px;
+  padding: 0;
+  position: absolute;
+  transform: translate(-50%, -50%);
+  width: 12px;
+}
+
+.knob:hover,
+.knob[data-dragging="true"] {
+  background: var(--toolcraft-custom-viz-ink);
+  cursor: grabbing;
+}
+
+.knob:focus-visible {
+  outline: 2px solid var(--toolcraft-custom-viz-ink);
+  outline-offset: 2px;
+}
+
+/* The light's gradient, from the rim at the dot to the shadow at the far end. */
+.bar {
+  pointer-events: stroke;
+  stroke-linecap: round;
+  stroke-width: 6;
+}
+
+.barOutline {
+  stroke: var(--toolcraft-custom-viz-line-strong);
+  stroke-linecap: round;
+  stroke-width: 8;
+}
+
+/* A main colour on the bar, filled with that colour. */
+.stop {
+  border: 2px solid var(--toolcraft-custom-viz-surface);
+  border-radius: 999px;
+  box-shadow: 0 0 0 1px var(--toolcraft-custom-viz-line-strong);
+  cursor: grab;
+  height: 14px;
+  padding: 0;
+  position: absolute;
+  transform: translate(-50%, -50%);
+  width: 14px;
+  z-index: 1;
+}
+
+.stop:hover,
+.stop[data-dragging="true"] {
+  box-shadow: 0 0 0 2px var(--toolcraft-custom-viz-ink);
+  cursor: grabbing;
+}
+
+.stop:focus-visible,
+.reach:focus-visible {
+  outline: 2px solid var(--toolcraft-custom-viz-ink);
+  outline-offset: 2px;
+}
+
+/* The bar's far end: drag it to set how far the light reaches. */
+.reach {
+  background: var(--toolcraft-custom-viz-ink);
+  border: 2px solid var(--toolcraft-custom-viz-surface);
+  border-radius: 3px;
+  cursor: grab;
+  height: 10px;
+  padding: 0;
+  position: absolute;
+  transform: translate(-50%, -50%);
+  width: 10px;
+}
+
+.reach[data-dragging="true"] {
+  cursor: grabbing;
+}

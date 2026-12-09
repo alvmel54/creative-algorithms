@@ -1,0 +1,23 @@
+.surface {
+  display: block;
+  height: 100%;
+  width: 100%;
+}
+
+.stack {
+  height: 100%;
+  position: relative;
+  width: 100%;
+}
+
+.stack .surface,
+.overlay {
+  inset: 0;
+  position: absolute;
+}
+
+.overlay {
+  height: 100%;
+  pointer-events: none;
+  width: 100%;
+}

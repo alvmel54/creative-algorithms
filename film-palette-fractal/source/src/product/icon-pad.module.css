@@ -1,0 +1,38 @@
+/* The icon as a circle: centred where the icon sits, its diameter the icon's
+   height. Drawn as an outline over a light fill so it reads on any pad. */
+.circle {
+  background: color-mix(in oklab, var(--toolcraft-custom-viz-ink) 8%, transparent);
+  border: 1.5px solid var(--toolcraft-custom-viz-line-strong);
+  border-radius: 50%;
+  cursor: grab;
+  pointer-events: none;
+  position: absolute;
+}
+
+.circle[data-dragging="true"] {
+  border-color: var(--toolcraft-custom-viz-ink);
+}
+
+/* The size knob on the circle's edge. */
+.knob {
+  background: var(--toolcraft-custom-viz-line-strong);
+  border: 2px solid var(--toolcraft-custom-viz-surface);
+  border-radius: 999px;
+  cursor: ew-resize;
+  height: 14px;
+  padding: 0;
+  position: absolute;
+  transform: translate(-50%, -50%);
+  width: 14px;
+  z-index: 1;
+}
+
+.knob:hover,
+.knob[data-dragging="true"] {
+  background: var(--toolcraft-custom-viz-ink);
+}
+
+.knob:focus-visible {
+  outline: 2px solid var(--toolcraft-custom-viz-ink);
+  outline-offset: 2px;
+}

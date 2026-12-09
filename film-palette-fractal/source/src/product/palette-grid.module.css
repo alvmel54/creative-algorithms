@@ -1,0 +1,103 @@
+.root {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.surface {
+  aspect-ratio: 1 / 1;
+  background: var(--toolcraft-custom-viz-surface);
+  border: 1px solid var(--toolcraft-custom-viz-border);
+  border-radius: var(--radius-lg);
+  position: relative;
+  touch-action: none;
+  width: 100%;
+}
+
+.surface:hover {
+  border-color: var(--toolcraft-custom-viz-border-hover);
+}
+
+.surface:focus-within {
+  border-color: var(--toolcraft-custom-viz-border-focus);
+}
+
+.grid {
+  height: 100%;
+  left: 0;
+  pointer-events: none;
+  position: absolute;
+  top: 0;
+  width: 100%;
+}
+
+.gridDot {
+  fill: var(--toolcraft-custom-viz-grid);
+}
+
+.axis {
+  stroke: var(--toolcraft-custom-viz-line);
+  stroke-width: 1;
+}
+
+.handle {
+  background: var(--toolcraft-custom-viz-surface);
+  border: 2px solid var(--toolcraft-custom-viz-line-strong);
+  border-radius: 999px;
+  cursor: grab;
+  height: 18px;
+  padding: 0;
+  position: absolute;
+  transform: translate(-50%, -50%);
+  width: 18px;
+}
+
+.handle:hover {
+  border-color: var(--toolcraft-custom-viz-ink);
+}
+
+.handle:focus-visible {
+  outline: 2px solid var(--toolcraft-custom-viz-ink);
+  outline-offset: 2px;
+}
+
+.handle[data-dragging="true"] {
+  border-color: var(--accent);
+  cursor: grabbing;
+}
+
+.swatch {
+  /* A span is inline by default and ignores width and height: without
+     display: block the color never showed inside the dot. */
+  border-radius: 999px;
+  display: block;
+  height: 100%;
+  pointer-events: none;
+  width: 100%;
+}
+
+/* The selected color: a bright ring, so Remove and resize have a clear target. */
+.handle[data-selected="true"] {
+  border-color: var(--toolcraft-custom-viz-ink);
+  box-shadow: 0 0 0 2px var(--toolcraft-custom-viz-surface), 0 0 0 3px var(--toolcraft-custom-viz-ink);
+  z-index: 1;
+}
+
+/* Drag outward to grow the selected color's area, inward to shrink it. */
+.sizeKnob {
+  background: var(--toolcraft-custom-viz-ink);
+  border: 2px solid var(--toolcraft-custom-viz-surface);
+  border-radius: 3px;
+  cursor: ew-resize;
+  height: 10px;
+  padding: 0;
+  position: absolute;
+  transform: translate(-50%, -50%);
+  width: 10px;
+  z-index: 2;
+}
+
+.sizeKnob:focus-visible {
+  outline: 2px solid var(--toolcraft-custom-viz-ink);
+  outline-offset: 2px;
+}

@@ -1,0 +1,28 @@
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.swatch {
+  border: 1px solid var(--toolcraft-custom-viz-border);
+  border-radius: 999px;
+  cursor: pointer;
+  height: 22px;
+  padding: 0;
+  width: 22px;
+}
+
+.swatch:hover {
+  border-color: var(--toolcraft-custom-viz-border-hover);
+}
+
+.swatch:focus-visible {
+  outline: 2px solid var(--toolcraft-custom-viz-ink);
+  outline-offset: 2px;
+}
+
+/* The chosen colour: the same ring as a selected stop. */
+.swatch[data-selected="true"] {
+  box-shadow: 0 0 0 2px var(--background), 0 0 0 3px var(--toolcraft-custom-viz-ink);
+}

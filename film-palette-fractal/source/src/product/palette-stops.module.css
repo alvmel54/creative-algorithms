@@ -1,0 +1,59 @@
+.root {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.header {
+  align-items: center;
+  display: flex;
+  gap: 8px;
+  justify-content: space-between;
+}
+
+/* The picker and the % field on one line. */
+.editRow {
+  align-items: center;
+  display: flex;
+  gap: 8px;
+  min-width: 0;
+}
+
+.picker {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.actions {
+  display: inline-flex;
+  flex-shrink: 0;
+  gap: 4px;
+}
+
+/* Light style only: small dots to choose a color, since the pad is hidden. */
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.chip {
+  border: 2px solid var(--background);
+  border-radius: 999px;
+  box-shadow: 0 0 0 1px var(--toolcraft-custom-viz-line-strong);
+  cursor: pointer;
+  height: 18px;
+  padding: 0;
+  width: 18px;
+}
+
+/* The selected color: the same ring as its dot on the pad. */
+.chip[data-selected="true"] {
+  box-shadow: 0 0 0 2px var(--toolcraft-custom-viz-ink);
+}
+
+.chip:focus-visible {
+  outline: 2px solid var(--toolcraft-custom-viz-ink);
+  outline-offset: 2px;
+}

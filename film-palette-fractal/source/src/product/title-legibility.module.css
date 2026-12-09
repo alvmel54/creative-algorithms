@@ -1,0 +1,12 @@
+/* The Legibility note under Text color. */
+.root {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.summary {
+  color: var(--muted-foreground);
+  font-size: 11px;
+  line-height: 1.2;
+}
