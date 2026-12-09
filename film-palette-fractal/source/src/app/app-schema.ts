@@ -707,7 +707,7 @@ export const appSchema = defineToolcraft({
                 applicability: { mode: "always" },
                 defaultValue: MOTION_SPEED.default,
                 description:
-                  "How fast the light moves behind the glass, in a seamless loop, while the glass, icon and text stay put. 0% keeps the artwork still; higher sweeps further in each loop. Play it on the timeline and export it as MP4. The loop length is the timeline's duration.",
+                  "How fast the light moves behind the glass, in a seamless loop, while the glass, icon and text stay put. 0% keeps the artwork still; higher sweeps further in each loop. It plays on the canvas and exports as an 8-second MP4; PNG export is the start of the loop.",
                 label: "Speed",
                 max: MOTION_SPEED.max,
                 min: MOTION_SPEED.min,

@@ -61,8 +61,9 @@ export const glassRasterFrameRenderer: ToolcraftProductExportRenderer = {
     }
 
     try {
-      // Light motion: the light where the playhead puts it, so each video
-      // frame follows the loop and a still matches the preview.
+      // Light motion: the light where the playhead puts it. Each video frame
+      // follows the loop; the playhead is held at 0 otherwise, so a PNG is the
+      // start of the loop (the light where it was set).
       const params = readGlassParams(motionValuesAt(state.values, state.timeline));
       // The icon the preview decoded, softened the same way.
       const iconAsset = readIconAsset(state);

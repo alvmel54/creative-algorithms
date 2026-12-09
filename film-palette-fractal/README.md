@@ -55,9 +55,9 @@ Defaults are read from `source/src/app/app-schema.ts` and the files in `source/s
 ### Motion
 | Name | Range | Default | Effect |
 |---|---|---|---|
-| Speed | 0-100%, step 5 | 0 | How fast the light moves behind the glass in a seamless loop, while glass, icon and text stay put. 0 keeps the artwork still |
+| Speed | 0-100%, step 5 | 0 | How fast the light moves behind the glass in a seamless loop, while glass, icon and text stay put. 0 keeps the artwork still. Plays on the canvas and exports as an 8-second MP4; PNG export is the start of the loop |
 | Path | Orbit, Sway, Rise, Turn, Drift, Breathe | Orbit | Shape of the light's movement. Every path starts and ends where you set it, so the loop has no seam |
-| Laps | 1x, 2x, 3x, 4x | 1x | How many times the light runs its path in one loop (the loop length is the timeline duration). Whole laps keep it seamless |
+| Laps | 1x, 2x, 3x, 4x | 1x | How many times the light runs its path in one 8-second loop. Whole laps keep it seamless |
 
 ### Icon
 | Name | Range | Default | Effect |

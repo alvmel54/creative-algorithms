@@ -16,6 +16,90 @@
   position: absolute;
 }
 
+/*
+ * Runtime pieces this app does not use (blueprint panel-v8). Infinity canvas
+ * needs the runtime background, which this app removed, so it never turned
+ * on. The timeline stays for the MP4 export but is held still, so its switch
+ * and its play/pause panel are hidden. The canvas keeps a fixed view.
+ * Resolution scale only sharpens the preview (exports ignore it), so it is
+ * hidden too and the preview stays at 2x (blueprint panel-v9).
+ */
+:global([data-toolcraft-control-target="canvas.infinity"]),
+:global([data-toolcraft-control-target="panels.timeline.extended"]),
+:global([data-toolcraft-control-target="canvas.renderScale"]),
+:global([data-control-item-compound-context]:has(> [data-toolcraft-control-target="canvas.infinity"])),
+:global([data-control-item-compound-context]:has(> [data-toolcraft-control-target="panels.timeline.extended"])),
+:global([data-control-item-compound-context]:has(> [data-toolcraft-control-target="canvas.renderScale"])),
+:global([data-slot="toolcraft-runtime-panel-host"][data-panel-id="timeline"]) {
+  display: none !important;
+}
+
+/*
+ * One Export section (blueprint panel-v9). Toolcraft gives image and video
+ * export a section each; here the image section is titled "Export", the video
+ * section loses its header and sits under it as a second row, each row is
+ * captioned, and collapsing the header folds both rows.
+ */
+:global([data-toolcraft-controls-section-anchor="toolcraft-controls-section-runtime.image-export"] [data-slot="panel-title"]) {
+  font-size: 0 !important;
+}
+
+:global([data-toolcraft-controls-section-anchor="toolcraft-controls-section-runtime.image-export"] [data-slot="panel-title"])::after {
+  content: "Export";
+  font-size: 11px;
+}
+
+:global([data-toolcraft-controls-section-anchor="toolcraft-controls-section-runtime.image-export"] [data-control-section-reset-button]),
+:global([data-toolcraft-controls-section-anchor="toolcraft-controls-section-runtime.video-export"] [data-slot="control-section-header"]),
+:global([data-toolcraft-controls-section-anchor="toolcraft-controls-section-runtime.video-export"] [data-control-field-label]),
+:global([data-toolcraft-controls-section-anchor="toolcraft-controls-section-runtime.image-export"][data-collapsed="true"] + [data-toolcraft-controls-section-anchor="toolcraft-controls-section-runtime.video-export"]) {
+  display: none !important;
+}
+
+:global([data-toolcraft-controls-section-anchor="toolcraft-controls-section-runtime.video-export"]) {
+  border-top-width: 0 !important;
+  /* Pulls the video row up to the 8px gap of rows inside one section. */
+  margin-top: -24px !important;
+}
+
+:global([data-toolcraft-controls-section-anchor="toolcraft-controls-section-runtime.image-export"] [data-control-layout-group]),
+:global([data-toolcraft-controls-section-anchor="toolcraft-controls-section-runtime.video-export"] [data-control-layout-group]) {
+  grid-template-columns: 40px minmax(0, 1fr) minmax(0, 1fr) !important;
+}
+
+:global([data-toolcraft-controls-section-anchor="toolcraft-controls-section-runtime.image-export"] [data-control-layout-group])::before,
+:global([data-toolcraft-controls-section-anchor="toolcraft-controls-section-runtime.video-export"] [data-control-layout-group])::before {
+  align-self: end;
+  color: color-mix(in oklab, var(--foreground) 60%, transparent);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 28px;
+}
+
+:global([data-toolcraft-controls-section-anchor="toolcraft-controls-section-runtime.image-export"] [data-control-layout-group])::before {
+  content: "Image";
+}
+
+:global([data-toolcraft-controls-section-anchor="toolcraft-controls-section-runtime.video-export"] [data-control-layout-group])::before {
+  content: "Video";
+}
+
+/*
+ * Toolcraft makes video export the primary button whenever it exists. Both
+ * export buttons share the outline look here (blueprint panel-v9).
+ */
+:global([data-toolcraft-controls-section-anchor="toolcraft-controls-section-runtime.export"] [data-slot="panel-actions"] [data-slot="button"][data-variant="default"]) {
+  background-color: color-mix(in oklab, var(--input) 10%, transparent) !important;
+  border-color: color-mix(in oklab, var(--border) 12%, transparent) !important;
+  color: var(--foreground) !important;
+}
+
+:global([data-toolcraft-controls-section-anchor="toolcraft-controls-section-runtime.export"] [data-slot="panel-actions"] [data-slot="button"][data-variant="default"]:hover),
+:global([data-toolcraft-controls-section-anchor="toolcraft-controls-section-runtime.export"] [data-slot="panel-actions"] [data-slot="button"][data-variant="default"]:focus-visible) {
+  background-color: color-mix(in oklab, var(--input) 15%, transparent) !important;
+  border-color: color-mix(in oklab, var(--border) 20%, transparent) !important;
+}
+
 .overlay {
   height: 100%;
   pointer-events: none;

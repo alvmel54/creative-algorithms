@@ -13,7 +13,7 @@ import {
 import styles from "./glass-canvas.module.css";
 import { createGlassRenderer, type GlassRenderer } from "./glass-gl";
 import { readGlassParams } from "./glass-params";
-import { motionValuesAt, readMotionSpeed } from "./light-motion";
+import { MOTION_LOOP_SECONDS, motionValuesAt, readMotionSpeed } from "./light-motion";
 import {
   drawTitleCard,
   measureWith,
@@ -134,6 +134,76 @@ function useLockedArtboardView(): void {
 }
 
 /**
+ * Keeps the view still: a wheel, a trackpad pinch or a Safari gesture over the
+ * artwork does nothing, instead of zooming and then snapping back to the
+ * locked view (the glitch Mel saw). The Controls panel and other floating
+ * panels still scroll. Listens on the window in the capture phase, so the
+ * runtime's own canvas gesture handlers never see the event.
+ */
+function useStillCanvasWheel(): void {
+  React.useEffect(() => {
+    const options: AddEventListenerOptions = { capture: true, passive: false };
+    const block = (event: Event) => {
+      const target = event.target instanceof Element ? event.target : null;
+      if (!target?.closest('[data-slot="toolcraft-runtime-canvas"]')) return;
+      if (target.closest('[data-slot="toolcraft-runtime-panel-host"]')) return;
+      event.preventDefault();
+      event.stopPropagation();
+    };
+    const types = ["wheel", "gesturestart", "gesturechange", "gestureend"];
+    for (const type of types) window.addEventListener(type, block, options);
+    return () => {
+      for (const type of types) window.removeEventListener(type, block, options);
+    };
+  }, []);
+}
+
+/**
+ * The runtime timeline stays, because the MP4 export runs on it, but its
+ * panel is hidden (glass-canvas.module.css) and it is held still at 0 with a
+ * fixed 8 s loop. So a PNG export, which renders at the playhead, is always
+ * the start of the loop: the light where it was set. The preview runs its own
+ * clock instead (usePreviewClock).
+ */
+function useHeldTimeline(): void {
+  const dispatch = useToolcraftDispatch();
+  const timeline = useToolcraftSelector((state) => state.timeline);
+  React.useEffect(() => {
+    if (timeline.isPlaying) dispatch({ isPlaying: false, type: "timeline.setPlaying" });
+    if (timeline.currentTimeSeconds !== 0) {
+      dispatch({ currentTimeSeconds: 0, type: "timeline.setCurrentTime" });
+    }
+    if (timeline.durationSeconds !== MOTION_LOOP_SECONDS) {
+      dispatch({ durationSeconds: MOTION_LOOP_SECONDS, type: "timeline.setDuration" });
+    }
+  }, [dispatch, timeline.currentTimeSeconds, timeline.durationSeconds, timeline.isPlaying]);
+}
+
+/**
+ * Seconds into the loop for the preview, counted from when motion turned on,
+ * so the light always sets off from where it was set. Runs only while motion
+ * is on; with Speed 0 it stays at 0 and nothing redraws.
+ */
+function usePreviewClock(motionOn: boolean): number {
+  const [seconds, setSeconds] = React.useState(0);
+  React.useEffect(() => {
+    if (!motionOn) {
+      setSeconds(0);
+      return;
+    }
+    const start = performance.now();
+    let frame = 0;
+    const tick = (now: number) => {
+      setSeconds(((now - start) / 1000) % MOTION_LOOP_SECONDS);
+      frame = requestAnimationFrame(tick);
+    };
+    frame = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frame);
+  }, [motionOn]);
+  return seconds;
+}
+
+/**
  * Bumps once every face the card uses (phrase weight, highlighted words,
  * details, signature) is ready, so text is re-measured in them. A face is
  * only fetched (from the app bundle) when chosen, so the extra faces and
@@ -217,6 +287,9 @@ function useIconImage(): Readonly<{
 /** How long the contrast reading waits for a drag to settle. */
 const CONTRAST_DELAY = 150;
 
+/** Preview pixels per CSS pixel on top of the screen ratio (Toolcraft's max). */
+const PREVIEW_RENDER_SCALE = 2;
+
 /**
  * Product output for the finite artboard (16:9 by default). The WebGL program is created once
  * per mount; every control change uploads uniforms and redraws one triangle.
@@ -225,6 +298,8 @@ export function GlassCanvas(): React.JSX.Element | null {
   const frame = useToolcraftProductSceneFrame();
   const values = useToolcraftEvaluatedValues();
   useLockedArtboardView();
+  useStillCanvasWheel();
+  useHeldTimeline();
   const canvasRef = React.useRef<HTMLCanvasElement | null>(null);
   const titleRef = React.useRef<HTMLCanvasElement | null>(null);
   const fontsReady = useTitleFontsReady(titleFontLoadSpecs(readTitleCard(values)).join("|"));
@@ -254,23 +329,21 @@ export function GlassCanvas(): React.JSX.Element | null {
   );
 
   const rect = frame.kind === "ready" ? frame.rect : null;
-  const renderScale =
-    typeof values["canvas.renderScale"] === "number"
-      ? (values["canvas.renderScale"] as number)
-      : 1;
-  // The playhead is read only while Speed is above 0, so a still artwork
-  // does not redraw as the timeline plays.
+  // Resolution scale is hidden (blueprint panel-v9): it only sharpened the
+  // preview, so the preview always renders at the sharpest step.
+  const renderScale = PREVIEW_RENDER_SCALE;
+  // The preview loops on its own clock while Speed is above 0; a still
+  // artwork does not redraw.
   const motionOn = readMotionSpeed(values) > 0;
-  const clockTime = useToolcraftSelector((state) => (motionOn ? state.timeline.currentTimeSeconds : 0));
-  const clockLength = useToolcraftSelector((state) => (motionOn ? state.timeline.durationSeconds : 0));
+  const clockTime = usePreviewClock(motionOn);
   const params = React.useMemo(
     () =>
       readGlassParams(
         motionOn
-          ? motionValuesAt(values, { currentTimeSeconds: clockTime, durationSeconds: clockLength })
+          ? motionValuesAt(values, { currentTimeSeconds: clockTime, durationSeconds: MOTION_LOOP_SECONDS })
           : values,
       ),
-    [clockLength, clockTime, motionOn, values],
+    [clockTime, motionOn, values],
   );
   const iconMask = React.useMemo(
     () => (icon.image && icon.key ? buildIconMask(icon.key, icon.image, params.icon.softness, icon.transform) : null),
